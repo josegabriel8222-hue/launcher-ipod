@@ -85,7 +85,7 @@ final class IpodView extends View {
         paint.setColor(0xFFDDE1E7);
         c.drawRect(screen.left, screen.top, screen.right, screen.top + row, paint);
         text.setTypeface(Typeface.DEFAULT_BOLD);
-        draw(c, (Player.get().playing() ? "▶ " : "") + title, screen.top, row, 0xFF111111, Paint.Align.CENTER);
+        draw(c, (playingNow() ? "▶ " : "") + title, screen.top, row, 0xFF111111, Paint.Align.CENTER);
 
         if (nowPlaying) {
             drawNowPlaying(c, row);
@@ -111,32 +111,51 @@ final class IpodView extends View {
         c.restore();
     }
 
+    private boolean playingNow() {
+        Now n = Now.get(getContext());
+        return n != null && n.playing;
+    }
+
     private void drawNowPlaying(Canvas c, float row) {
-        Player p = Player.get();
-        Player.Song s = p.current();
+        Now n = Now.get(getContext());
         text.setTypeface(Typeface.DEFAULT);
-        if (s == null) {
+        if (!Now.allowed(getContext()) && (n == null || !n.playing)) {
+            draw(c, "Para ver a música de outros apps,", screen.top + row * 5.9f, row,
+                    0xFF2F7CF6, Paint.Align.CENTER);
+            draw(c, "toque no centro da roda", screen.top + row * 6.7f, row,
+                    0xFF2F7CF6, Paint.Align.CENTER);
+        }
+        if (n == null) {
             draw(c, "Nenhuma música", screen.top + row * 3, row, 0xFF666666, Paint.Align.CENTER);
             return;
         }
-        draw(c, p.counter(), screen.top + row, row, 0xFF666666, Paint.Align.CENTER);
+        draw(c, n.header, screen.top + row, row, 0xFF666666, Paint.Align.CENTER);
+        float titleTop = screen.top + row * 2.3f;
+        if (n.art != null) {
+            float size = row * 2.2f;
+            RectF box = new RectF(screen.centerX() - size / 2, screen.top + row * 1.9f,
+                    screen.centerX() + size / 2, screen.top + row * 1.9f + size);
+            c.drawBitmap(n.art, null, box, paint);
+            titleTop = box.bottom;
+        }
         text.setTypeface(Typeface.DEFAULT_BOLD);
-        draw(c, s.title, screen.top + row * 2.5f, row, 0xFF111111, Paint.Align.CENTER);
+        draw(c, n.title, titleTop, row * 0.8f, 0xFF111111, Paint.Align.CENTER);
         text.setTypeface(Typeface.DEFAULT);
-        draw(c, s.artist, screen.top + row * 3.5f, row, 0xFF444444, Paint.Align.CENTER);
+        draw(c, n.artist, titleTop + row * 0.7f, row * 0.8f, 0xFF444444, Paint.Align.CENTER);
 
+        if (n.duration <= 0 || (!n.playing && !Now.allowed(getContext()))) return;
         float left = screen.left + row * 0.6f, right = screen.right - row * 0.6f;
-        float y = screen.top + row * 5.5f;
-        float done = p.duration() > 0 ? (float) p.position() / p.duration() : 0;
+        float y = screen.top + row * 6;
+        float done = Math.min(1f, (float) n.position / n.duration);
         paint.setColor(0xFFD5D9DF);
-        c.drawRect(left, y, right, y + row * 0.25f, paint);
+        c.drawRect(left, y, right, y + row * 0.2f, paint);
         paint.setColor(0xFF2F7CF6);
-        c.drawRect(left, y, left + (right - left) * done, y + row * 0.25f, paint);
-        draw(c, time(p.position()) + " / " + time(p.duration()), screen.top + row * 6, row,
+        c.drawRect(left, y, left + (right - left) * done, y + row * 0.2f, paint);
+        draw(c, time(n.position) + " / " + time(n.duration), screen.top + row * 6.4f, row,
                 0xFF444444, Paint.Align.CENTER);
     }
 
-    private static String time(int ms) {
+    private static String time(long ms) {
         return String.format(Locale.US, "%d:%02d", ms / 60000, ms / 1000 % 60);
     }
 

@@ -234,7 +234,12 @@ public class MainActivity extends Activity implements IpodView.Listener {
     @Override
     public void onSelect() {
         if (view.nowPlaying) {
-            Player.get().toggle();
+            Now now = Now.get(this);
+            if (!Now.allowed(this) && (now == null || !now.playing)) {
+                start(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+            } else {
+                Now.toggle(this);
+            }
         } else if (!view.items.isEmpty()) {
             view.items.get(view.selected).action.run();
         }
@@ -252,16 +257,19 @@ public class MainActivity extends Activity implements IpodView.Listener {
 
     @Override
     public void onPrevious() {
-        Player.get().skip(-1);
+        Now.skip(this, -1);
+        view.invalidate();
     }
 
     @Override
     public void onNext() {
-        Player.get().skip(1);
+        Now.skip(this, 1);
+        view.invalidate();
     }
 
     @Override
     public void onPlayPause() {
-        Player.get().toggle();
+        Now.toggle(this);
+        view.invalidate();
     }
 }
