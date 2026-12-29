@@ -49,7 +49,6 @@ public class MainActivity extends Activity implements IpodView.Listener {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         view = new IpodView(this, this);
-        view.setFitsSystemWindows(true);
         view.black = getPreferences(MODE_PRIVATE).getBoolean("black", true);
         setContentView(view);
         pages.push(new Page("iPod", this::mainMenu));
