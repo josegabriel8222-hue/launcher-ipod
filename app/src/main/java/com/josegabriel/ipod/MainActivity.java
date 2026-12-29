@@ -50,6 +50,7 @@ public class MainActivity extends Activity implements IpodView.Listener {
         super.onCreate(state);
         view = new IpodView(this, this);
         view.setFitsSystemWindows(true);
+        view.black = getPreferences(MODE_PRIVATE).getBoolean("black", true);
         setContentView(view);
         pages.push(new Page("iPod", this::mainMenu));
         askPermissions();
@@ -122,6 +123,11 @@ public class MainActivity extends Activity implements IpodView.Listener {
             open("Todos os apps", () -> apps);
         }));
         list.add(new Item("Tocando agora", null, this::showNowPlaying));
+        list.add(new Item("Cor", view.black ? "Preto" : "Prata", () -> {
+            view.black = !view.black;
+            getPreferences(MODE_PRIVATE).edit().putBoolean("black", view.black).apply();
+            refresh();
+        }));
         list.add(new Item("Escolher launcher", null,
                 () -> start(new Intent(Settings.ACTION_HOME_SETTINGS))));
         list.add(new Item("Ajustes do celular", null,

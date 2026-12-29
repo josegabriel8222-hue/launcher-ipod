@@ -38,6 +38,7 @@ final class IpodView extends View {
     List<Item> items = new ArrayList<>();
     int selected;
     boolean nowPlaying;
+    boolean black = true;
 
     private float cx, cy, outer, inner, lastAngle, turned;
     private boolean onRing, moved;
@@ -61,7 +62,7 @@ final class IpodView extends View {
     @Override
     protected void onDraw(Canvas c) {
         paint.setShader(new LinearGradient(0, 0, getWidth(), getHeight(),
-                0xFFE9EBEF, 0xFFB9BEC6, Shader.TileMode.CLAMP));
+                black ? 0xFF2C2D31 : 0xFFE9EBEF, black ? 0xFF0B0B0D : 0xFFB9BEC6, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, getWidth(), getHeight(), paint);
         paint.setShader(null);
         drawScreen(c);
@@ -71,7 +72,7 @@ final class IpodView extends View {
 
     private void drawScreen(Canvas c) {
         float radius = screen.width() * 0.04f;
-        paint.setColor(0xFF22252A);
+        paint.setColor(black ? 0xFF000000 : 0xFF22252A);
         RectF frame = new RectF(screen);
         frame.inset(-8, -8);
         c.drawRoundRect(frame, radius, radius, paint);
@@ -172,12 +173,12 @@ final class IpodView extends View {
     }
 
     private void drawWheel(Canvas c) {
-        paint.setColor(0xFFFAFAFB);
+        paint.setColor(black ? 0xFF17181B : 0xFFFAFAFB);
         c.drawCircle(cx, cy, outer, paint);
-        paint.setColor(0xFFC3C8CF);
+        paint.setColor(black ? 0xFF34363B : 0xFFC3C8CF);
         c.drawCircle(cx, cy, inner, paint);
 
-        paint.setColor(0xFF8A9099);
+        paint.setColor(black ? 0xFFE6E7EA : 0xFF8A9099);
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setTypeface(Typeface.DEFAULT_BOLD);
         paint.setTextSize(outer * 0.15f);
