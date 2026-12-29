@@ -13,6 +13,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.view.View;
+import android.view.WindowManager;
 import android.widget.Toast;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -51,8 +53,31 @@ public class MainActivity extends Activity implements IpodView.Listener {
         view = new IpodView(this, this);
         view.black = getPreferences(MODE_PRIVATE).getBoolean("black", true);
         setContentView(view);
+        fullScreen();
         pages.push(new Page("iPod", this::mainMenu));
         askPermissions();
+    }
+
+    /** Desenha também atrás da barra de status e da câmera frontal. */
+    private void fullScreen() {
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams params = getWindow().getAttributes();
+            params.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30
+                    ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                    : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(params);
+        }
+        getWindow().setStatusBarColor(0);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) fullScreen();
     }
 
     private void askPermissions() {
