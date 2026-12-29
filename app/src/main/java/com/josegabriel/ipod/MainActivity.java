@@ -195,6 +195,7 @@ public class MainActivity extends Activity implements IpodView.Listener {
             String pkg = r.activityInfo.packageName;
             if (pkg.equals(getPackageName())) continue;
             if (musicOnly && !music.contains(pkg)
+                    && !r.loadLabel(pm).toString().toLowerCase(java.util.Locale.ROOT).contains("esound")
                     && r.activityInfo.applicationInfo.category != ApplicationInfo.CATEGORY_AUDIO) {
                 continue;
             }
