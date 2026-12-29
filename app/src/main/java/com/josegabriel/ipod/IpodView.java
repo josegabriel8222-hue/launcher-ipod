@@ -131,6 +131,7 @@ final class IpodView extends View {
             draw(c, "Nenhuma música", screen.top + row * 3, row, 0xFF666666, Paint.Align.CENTER);
             return;
         }
+        float titleTop = screen.top + row * 2.3f;
         boolean cover = n.art != null;
         if (cover) {
             drawCover(c, n.art, row);
@@ -138,7 +139,6 @@ final class IpodView extends View {
         } else {
             draw(c, n.header, screen.top + row, row, 0xFF666666, Paint.Align.CENTER);
         }
-        float titleTop = screen.top + row * 2.3f;
         text.setTypeface(Typeface.DEFAULT_BOLD);
         draw(c, n.title, titleTop, row * 0.8f, cover ? 0xFFFFFFFF : 0xFF111111, Paint.Align.CENTER);
         text.setTypeface(Typeface.DEFAULT);
