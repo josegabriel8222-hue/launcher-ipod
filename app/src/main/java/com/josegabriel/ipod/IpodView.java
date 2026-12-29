@@ -1,6 +1,7 @@
 package com.josegabriel.ipod;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
@@ -130,19 +131,18 @@ final class IpodView extends View {
             draw(c, "Nenhuma música", screen.top + row * 3, row, 0xFF666666, Paint.Align.CENTER);
             return;
         }
-        draw(c, n.header, screen.top + row, row, 0xFF666666, Paint.Align.CENTER);
-        float titleTop = screen.top + row * 2.3f;
-        if (n.art != null) {
-            float size = row * 2.2f;
-            RectF box = new RectF(screen.centerX() - size / 2, screen.top + row * 1.9f,
-                    screen.centerX() + size / 2, screen.top + row * 1.9f + size);
-            c.drawBitmap(n.art, null, box, paint);
-            titleTop = box.bottom;
+        boolean cover = n.art != null;
+        if (cover) {
+            drawCover(c, n.art, row);
+            titleTop = screen.top + row * 4.5f;
+        } else {
+            draw(c, n.header, screen.top + row, row, 0xFF666666, Paint.Align.CENTER);
         }
+        float titleTop = screen.top + row * 2.3f;
         text.setTypeface(Typeface.DEFAULT_BOLD);
-        draw(c, n.title, titleTop, row * 0.8f, 0xFF111111, Paint.Align.CENTER);
+        draw(c, n.title, titleTop, row * 0.8f, cover ? 0xFFFFFFFF : 0xFF111111, Paint.Align.CENTER);
         text.setTypeface(Typeface.DEFAULT);
-        draw(c, n.artist, titleTop + row * 0.7f, row * 0.8f, 0xFF444444, Paint.Align.CENTER);
+        draw(c, n.artist, titleTop + row * 0.7f, row * 0.8f, cover ? 0xFFDDDDDD : 0xFF444444, Paint.Align.CENTER);
 
         if (n.duration <= 0 || (!n.playing && !Now.allowed(getContext()))) return;
         float left = screen.left + row * 0.6f, right = screen.right - row * 0.6f;
@@ -153,7 +153,27 @@ final class IpodView extends View {
         paint.setColor(0xFF2F7CF6);
         c.drawRect(left, y, left + (right - left) * done, y + row * 0.2f, paint);
         draw(c, time(n.position) + " / " + time(n.duration), screen.top + row * 6.4f, row,
-                0xFF444444, Paint.Align.CENTER);
+                cover ? 0xFFFFFFFF : 0xFF444444, Paint.Align.CENTER);
+    }
+
+    /** Capa preenchendo a tela, abaixo do título, escurecida embaixo para o texto aparecer. */
+    private void drawCover(Canvas c, Bitmap art, float row) {
+        RectF area = new RectF(screen.left, screen.top + row, screen.right, screen.bottom);
+        float scale = Math.max(area.width() / art.getWidth(), area.height() / art.getHeight());
+        float w = art.getWidth() * scale, h = art.getHeight() * scale;
+        RectF box = new RectF(area.centerX() - w / 2, area.centerY() - h / 2,
+                area.centerX() + w / 2, area.centerY() + h / 2);
+        c.save();
+        c.clipRect(area);
+        paint.setColor(0xFFFFFFFF);
+        paint.setFilterBitmap(true);
+        c.drawBitmap(art, null, box, paint);
+        paint.setShader(new LinearGradient(0, screen.top + row * 3.5f, 0, screen.bottom,
+                new int[]{0x00000000, 0xCC000000, 0xE6000000}, new float[]{0f, 0.4f, 1f},
+                Shader.TileMode.CLAMP));
+        c.drawRect(area, paint);
+        paint.setShader(null);
+        c.restore();
     }
 
     private static String time(long ms) {
