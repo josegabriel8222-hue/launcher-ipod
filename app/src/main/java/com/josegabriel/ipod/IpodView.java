@@ -84,10 +84,13 @@ final class IpodView extends View {
         c.drawRect(screen, paint);
 
         float row = screen.height() / 8f;
-        paint.setColor(0xFFDDE1E7);
-        c.drawRect(screen.left, screen.top, screen.right, screen.top + row, paint);
-        text.setTypeface(Typeface.DEFAULT_BOLD);
-        draw(c, (playingNow() ? "▶ " : "") + title, screen.top, row, 0xFF111111, Paint.Align.CENTER);
+        // Na tela da música não há faixa de título: a capa ocupa tudo.
+        if (!nowPlaying) {
+            paint.setColor(0xFFDDE1E7);
+            c.drawRect(screen.left, screen.top, screen.right, screen.top + row, paint);
+            text.setTypeface(Typeface.DEFAULT_BOLD);
+            draw(c, (playingNow() ? "▶ " : "") + title, screen.top, row, 0xFF111111, Paint.Align.CENTER);
+        }
 
         if (nowPlaying) {
             drawNowPlaying(c, row);
@@ -158,7 +161,7 @@ final class IpodView extends View {
 
     /** Capa preenchendo a tela, abaixo do título, escurecida embaixo para o texto aparecer. */
     private void drawCover(Canvas c, Bitmap art, float row) {
-        RectF area = new RectF(screen.left, screen.top + row, screen.right, screen.bottom);
+        RectF area = new RectF(screen);
         float scale = Math.max(area.width() / art.getWidth(), area.height() / art.getHeight());
         float w = art.getWidth() * scale, h = art.getHeight() * scale;
         RectF box = new RectF(area.centerX() - w / 2, area.centerY() - h / 2,
